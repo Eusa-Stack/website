@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clue Word Detective — EduSuite</title>
+<meta name="description" content="Crack the clue words behind addition and subtraction. Four tiers of word problems for the EduSuite classroom.">
+<script src="theme-manager.js"></script>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="navbar.css">
+<link rel="stylesheet" href="footer.css">
+<style>
+/* theme.css fades body background/color. With a palette driven by CSS variables that
+   fade freezes the body at its first value on these pages, so switch instantly here. */
+body{transition:none}
+#floating-canvas{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:0;pointer-events:none}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fredoka:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly classroom game, calm and clear for SPED learners
+   IDEA: a detective's case file: each question is a "clue card" to crack
+   PICTURE: the big case card with four huge answer buttons, a magnifier badge
+   COLOUR and TYPE: deep teal desk, warm paper card, sunflower accent; Fredoka titles, Atkinson Hyperlegible text
+   LAYOUT: one column, case card fills the screen; tier picker first, then play, then results */
+:root{color-scheme:light;--desk:var(--bg);--paper:var(--card);--ink:var(--text);--line:#d9cfbb;--sun:#f4b400;--ok:#11703a;--bad:#b3261e;--opt:#fff;--opt-ok:#e3f5ea;--opt-bad:#fde7e5;--chip:#e6f2f0}
+:root[data-theme=dark]{color-scheme:dark;--desk:var(--bg);--paper:var(--card);--ink:var(--text);--line:#3b4a4b;--ok:#5fd38d;--bad:#ff8a80;--opt:#243437;--opt-ok:#183b28;--opt-bad:#3d1f1d;--chip:#173638}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--desk);color:var(--ink);font:20px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2{font-family:Fredoka,"Atkinson Hyperlegible",sans-serif;font-weight:600;line-height:1.05;text-wrap:balance;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- GLOBAL NAVBAR -->
+<nav class="global-nav">
+  <a href="index.html" class="nav-brand">
+    <span class="nav-brand-e">Edu</span><span class="nav-brand-d">Suite</span><span class="nav-brand-dot">.</span>
+  </a>
+  <div class="nav-links">
+    <a href="index.html" class="nav-link">🏠 Home</a>
+    <a href="classroom.html" class="nav-link">🎓 Classroom</a>
+  </div>
+  <div class="nav-right">
+    <button class="nav-theme-btn theme-toggle" onclick="EusaTheme.toggle()">☾ / ☀</button>
+  </div>
+</nav>
+
+<style>
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(16px,3vw,36px) max(4vw,14px)}
+.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;color:var(--text);margin-bottom:18px}
+.badge{width:64px;height:64px;flex:none}
+.top h1{font-size:clamp(32px,4.4vw,48px)}
+.top p{margin:2px 0 0;color:#cfe6e2;font-size:18px}
+.card{background:var(--paper);border-radius:22px;padding:clamp(18px,3vw,36px);box-shadow:0 14px 0 rgba(0,0,0,.18)}
+</style>
+<div class="wrap">
+  <header class="top">
+    <svg class="badge" viewBox="0 0 64 64" aria-hidden="true"><circle cx="26" cy="26" r="20" fill="#fffaf0" stroke="#f4b400" stroke-width="6"/><text x="26" y="34" text-anchor="middle" font-size="22" font-weight="700" fill="#0f5257" font-family="sans-serif">+−</text><path d="M40 40 L58 58" stroke="#f4b400" stroke-width="9" stroke-linecap="round"/></svg>
+    <div><h1>Clue Word Detective</h1><p>Find the clue word. Pick the right answer.</p></div>
+  </header>
+
+<style>
+.tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px;margin-top:18px}
+.tier{border:3px solid var(--line);background:var(--paper);border-radius:18px;padding:20px;text-align:left;min-height:150px;display:flex;flex-direction:column;gap:6px;transition:transform .15s}
+.tier:hover{transform:translateY(-3px);border-color:var(--sun)}
+.tier b{font-family:Fredoka,sans-serif;font-size:30px;font-weight:600}
+.tier span{color:var(--soft);font-size:18px}
+.shape{font-size:30px;line-height:1}
+</style>
+  <section id="pick" class="card">
+    <h2 style="font-size:clamp(30px,3.6vw,40px)">Choose your level</h2>
+    <p style="margin:8px 0 0;color:var(--soft)">10 questions. 4 choices each. Tap or click your answer.</p>
+    <div class="tiers" id="tiers"></div>
+  </section>
+
+<style>
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.lvl{font-weight:700;font-size:20px}
+.dots{display:flex;gap:7px;flex-wrap:wrap}
+.dot{width:26px;height:26px;border-radius:50%;border:3px solid var(--line);display:grid;place-items:center;font-size:15px;font-weight:700}
+.dot.now{border-color:var(--sun)}
+.dot.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.dot.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.q{font-size:clamp(26px,3.2vw,38px);font-weight:700;line-height:1.25;margin:6px 0 22px;text-wrap:pretty}
+.ch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:600px){.ch{grid-template-columns:1fr}}
+.opt{display:flex;align-items:center;gap:14px;text-align:left;min-height:88px;padding:14px 18px;border-radius:16px;border:3px solid var(--line);background:var(--opt);font-size:clamp(24px,2.8vw,32px);font-weight:700}
+.opt:hover:not(:disabled){border-color:var(--sun)}
+.opt .let{flex:none;width:46px;height:46px;border-radius:12px;background:var(--desk);color:#fff;display:grid;place-items:center;font-size:24px}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--opt-ok)}
+.opt.wrong{border-color:var(--bad);background:var(--opt-bad)}
+.mark{margin-left:auto;font-size:30px}
+.fb{margin-top:18px;min-height:64px;font-size:24px;font-weight:700;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.fb .work{font-weight:400;color:var(--soft)}
+.go{margin-top:14px;padding:16px 30px;border-radius:14px;border:0;background:var(--sun);color:#1c1600;font-size:26px;font-weight:700;min-height:60px}
+.back{background:none;border:2px solid var(--line);border-radius:12px;padding:8px 14px;font-size:18px}
+</style>
+  <section id="play" class="card" hidden>
+    <div class="bar"><span class="lvl" id="lvl"></span><div class="dots" id="dots"></div><button class="back" id="quit">Change level</button></div>
+    <div class="qrow"><div class="q" id="q"></div><button class="say" id="say" aria-label="Read the question out loud"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span id="sayTxt">Read to me</span></button></div>
+    <div class="ch" id="ch"></div>
+    <div class="fb" id="fb" aria-live="polite"></div>
+    <button class="go" id="next" hidden>Next ➜</button>
+  </section>
+
+<style>
+.res{text-align:center}
+.big{font-family:Fredoka,sans-serif;font-size:clamp(64px,10vw,110px);line-height:1;margin:10px 0}
+.res p{font-size:24px;margin:6px 0 18px}
+.rowbtn{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.review{margin:22px auto 0;max-width:760px;text-align:left;font-size:19px}
+.review li{margin:6px 0}
+</style>
+  <section id="done" class="card res" hidden>
+    <h2 style="font-size:clamp(32px,4vw,46px)">Case closed!</h2>
+    <div class="big" id="score"></div>
+    <p id="msg"></p>
+    <div class="rowbtn"><button class="go" id="again">Play again</button><button class="go" id="other" style="background:#cfe6e2">Choose another level</button></div>
+    <ol class="review" id="review"></ol>
+  </section>
+</div>
+
+<script>
+{
+const DATA = {"Tier 3": [{"q": "What does the clue word \"total\" mean?", "choices": ["+", "−", "×", "÷"], "answer": 0, "work": ""}, {"q": "What does \"take away\" mean?", "choices": ["+", "×", "÷", "−"], "answer": 3, "work": ""}, {"q": "What does \"times\" mean?", "choices": ["+", "−", "×", "÷"], "answer": 2, "work": ""}, {"q": "What does \"shared equally\" mean?", "choices": ["+", "÷", "−", "×"], "answer": 1, "work": ""}, {"q": "\"5 degrees below zero\" is which integer?", "choices": ["−5", "5", "0", "50"], "answer": 0, "work": ""}, {"q": "\"Earn $4\" is which integer?", "choices": ["−4", "0", "40", "4"], "answer": 3, "work": ""}, {"q": "What does \"in all\" mean?", "choices": ["−", "×", "+", "÷"], "answer": 2, "work": ""}, {"q": "\"Lose 2 points\" is which integer?", "choices": ["2", "−2", "0", "20"], "answer": 1, "work": ""}, {"q": "Which expression is \"the sum of −1 and 3\"?", "choices": ["−1 + 3", "−1 − 3", "−1 × 3", "3 ÷ (−1)"], "answer": 0, "work": ""}, {"q": "It is −2°F. It gets 5 degrees warmer. What is the new temperature?", "choices": ["−3", "5", "−5", "3"], "answer": 3, "work": "−2 + 5 = 3"}], "Tier 2": [{"q": "What does \"difference\" mean?", "choices": ["+", "−", "×", "÷"], "answer": 1, "work": ""}, {"q": "What does \"product\" mean?", "choices": ["×", "+", "−", "÷"], "answer": 0, "work": ""}, {"q": "What does \"quotient\" mean?", "choices": ["+", "−", "×", "÷"], "answer": 3, "work": ""}, {"q": "\"A loss of 6 yards\" is which integer?", "choices": ["6", "0", "−6", "60"], "answer": 2, "work": ""}, {"q": "What is the sum of −4 and 9?", "choices": ["−5", "5", "13", "−13"], "answer": 1, "work": "−4 + 9 = 5"}, {"q": "What is the difference of 3 and 8?", "choices": ["−5", "5", "11", "−11"], "answer": 0, "work": "3 − 8 = −5"}, {"q": "What is the product of −2 and 6?", "choices": ["12", "4", "−8", "−12"], "answer": 3, "work": "−2 × 6 = −12"}, {"q": "What is the quotient of −15 and 3?", "choices": ["5", "−12", "−5", "−18"], "answer": 2, "work": "−15 ÷ 3 = −5"}, {"q": "A diver is at −8 feet. She goes down 4 more feet. Where is she?", "choices": ["−4", "−12", "4", "12"], "answer": 1, "work": "−8 + (−4) = −12"}, {"q": "You owe $7. You earn $3. What is your money now?", "choices": ["−4", "4", "10", "−10"], "answer": 0, "work": "−7 + 3 = −4"}], "Tier 1": [{"q": "Which expression is \"9 less than 2\"?", "choices": ["9 − 2", "9 + 2", "2 − 9", "2 × 9"], "answer": 2, "work": ""}, {"q": "What is the sum of −11 and −6?", "choices": ["17", "−17", "5", "−5"], "answer": 1, "work": "−11 + (−6) = −17"}, {"q": "What is the product of −4 and −6?", "choices": ["24", "−24", "−10", "10"], "answer": 0, "work": "−4 × (−6) = 24"}, {"q": "What is the quotient of 42 and −7?", "choices": ["6", "35", "−35", "−6"], "answer": 3, "work": "42 ÷ (−7) = −6"}, {"q": "What is twice −9?", "choices": ["18", "−7", "−18", "−11"], "answer": 2, "work": "2 × (−9) = −18"}, {"q": "It is −3°F. It drops 2°F each hour for 5 hours. What is the temperature now?", "choices": ["−7", "−13", "−25", "7"], "answer": 1, "work": "−3 + 5 × (−2) = −13"}, {"q": "A team loses 5 yards on each of 4 plays. What is the total change?", "choices": ["−20", "20", "−9", "−1"], "answer": 0, "work": "4 × (−5) = −20"}, {"q": "A submarine is at −50 feet. It rises 20 feet. Where is it now?", "choices": ["−70", "30", "70", "−30"], "answer": 3, "work": "−50 + 20 = −30"}, {"q": "A store loses $30 in 5 days, the same each day. What is the change each day?", "choices": ["6", "−25", "−6", "−35"], "answer": 2, "work": "−30 ÷ 5 = −6"}, {"q": "You owe $10. You earn $4 each day for 3 days. What is your money now?", "choices": ["−2", "2", "42", "−18"], "answer": 1, "work": "−10 + 4 × 3 = 2"}], "Advanced": [{"q": "The product of −3 and 5, increased by 9. What is the value?", "choices": ["6", "−42", "−24", "−6"], "answer": 3, "work": "−3 × 5 + 9 = −6"}, {"q": "What is the value of \"5 less than −3\"?", "choices": ["8", "2", "−8", "−2"], "answer": 2, "work": "−3 − 5 = −8"}, {"q": "The quotient of −40 and 8, decreased by 2. What is the value?", "choices": ["−3", "−7", "7", "−5"], "answer": 1, "work": "−40 ÷ 8 − 2 = −7"}, {"q": "The sum of −6 and 4, times 3. What is the value?", "choices": ["−6", "6", "1", "−72"], "answer": 0, "work": "(−6 + 4) × 3 = −6"}, {"q": "What is −2 + 3 × (−4)?", "choices": ["−4", "4", "−20", "−14"], "answer": 3, "work": "−2 + 3 × (−4) = −14"}, {"q": "City A: −2°F, drops 3°F each hour for 3 hours. City B: −5°F, drops 1°F each hour for 4 hours. Which city is colder?", "choices": ["City B, because −9 < −11", "City A, because −11 > −9", "City A, because −11 < −9", "They are the same"], "answer": 2, "work": ""}, {"q": "Which clue word can mean multiply OR divide?", "choices": ["total", "each", "difference", "sum"], "answer": 1, "work": ""}, {"q": "A diver starts at 0. She goes down 8 feet each minute for 5 minutes, then comes up 15 feet. Where is she?", "choices": ["−25", "−55", "25", "−40"], "answer": 0, "work": "5 × (−8) + 15 = −25"}, {"q": "Which expression matches: \"It is 4°F. It drops 3°F each hour for 6 hours.\"", "choices": ["(4 + 6) × (−3)", "4 − 6 − 3", "4 × 6 + 3", "4 + 6 × (−3)"], "answer": 3, "work": ""}, {"q": "You: owe $12, earn $5 each day for 3 days. Friend: owe $4, earn $2 each day for 3 days. Who has more money?", "choices": ["Your friend, because 2 > 3", "Same amount", "You, because 3 > 2", "Your friend, because −4 > −12"], "answer": 2, "work": ""}]};
+const TIERS = [["Tier 3","●","Clue words and signs"],["Tier 2","■","Phrases and values"],["Tier 1","▲","Real-world problems"],["Advanced","★","Multi-step and compare"]];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const L = "ABCD";
+let tier = null, i = 0, score = 0, log = [];
+
+$("tiers").innerHTML = TIERS.map(t => `<button class="tier" data-t="${esc(t[0])}"><span class="shape" aria-hidden="true">${t[1]}</span><b>${esc(t[0])}</b><span>${esc(t[2])}</span></button>`).join("");
+$("tiers").addEventListener("click", e => { const b = e.target.closest(".tier"); if (b) start(b.dataset.t); });
+
+function show(id){ for (const s of ["pick","play","done"]) $(s).hidden = s !== id; window.scrollTo(0,0); }
+function start(t){ tier = t; i = 0; score = 0; log = []; show("play"); render(); }
+function dots(){ $("dots").innerHTML = DATA[tier].map((_, k) => {
+  const r = log[k]; const cls = r === undefined ? (k === i ? "dot now" : "dot") : (r ? "dot ok" : "dot bad");
+  const sym = r === undefined ? "" : (r ? "✓" : "✗");
+  return `<span class="${cls}" aria-label="Question ${k+1}">${sym}</span>`; }).join(""); }
+function render(){
+  const q = DATA[tier][i];
+  $("lvl").textContent = `${tier} · Question ${i+1} of 10`;
+  dots();
+  $("q").textContent = q.q;
+  $("ch").innerHTML = q.choices.map((c, k) => `<button class="opt" data-k="${k}"><span class="let">${L[k]}</span><span>${esc(c)}</span></button>`).join("");
+  $("fb").innerHTML = ""; $("next").hidden = true;
+}
+$("ch").addEventListener("click", e => {
+  const b = e.target.closest(".opt"); if (!b || b.disabled) return;
+  const q = DATA[tier][i], k = +b.dataset.k, ok = k === q.answer;
+  log[i] = ok; if (ok) score++;
+  [...$("ch").children].forEach((x, n) => { x.disabled = true;
+    if (n === q.answer) { x.classList.add("right"); x.insertAdjacentHTML("beforeend", '<span class="mark" aria-hidden="true">✓</span>'); }
+    else if (n === k) { x.classList.add("wrong"); x.insertAdjacentHTML("beforeend", '<span class="mark" aria-hidden="true">✗</span>'); } });
+  const ans = `${L[q.answer]}) ${esc(q.choices[q.answer])}`;
+  $("fb").innerHTML = (ok ? `<span style="color:var(--ok)">✓ Correct!</span>` : `<span style="color:var(--bad)">✗ Not yet. The answer is ${ans}.</span>`)
+    + (q.work ? `<span class="work">Work: ${esc(q.work)}</span>` : "");
+  dots();
+  $("next").textContent = i === 9 ? "See my score ➜" : "Next ➜";
+  $("next").hidden = false; $("next").focus();
+});
+$("next").addEventListener("click", () => { if (i < 9) { i++; render(); } else finish(); });
+function finish(){
+  show("done");
+  $("score").textContent = `${score} / 10`;
+  $("msg").textContent = score >= 8 ? "Great detective work! You know your clue words." : score >= 5 ? "Good work! Look at the ones you missed." : "Keep going! Check the clue words and try again.";
+  $("review").innerHTML = DATA[tier].map((q, k) => `<li>${log[k] ? "✓" : "✗"} ${esc(q.q)} <b>Answer: ${L[q.answer]}) ${esc(q.choices[q.answer])}</b></li>`).join("");
+}
+$("again").addEventListener("click", () => start(tier));
+$("other").addEventListener("click", () => show("pick"));
+$("quit").addEventListener("click", () => show("pick"));
+/* Speech: Chrome drops speak() right after cancel(), reports zero voices on the
+   first call, and can be left in a paused state. Every failure is now shown on the
+   button itself — the artifact swallowed all of them in a bare catch. */
+function sayLabel(t){ const el = document.getElementById('sayTxt'); if (el) el.textContent = t; }
+function sayReset(){ setTimeout(() => sayLabel('Read to me'), 2500); }
+function pickVoice(s){
+  const vs = s.getVoices ? s.getVoices() : [];
+  return vs.find(v => /^en([-_]|$)/i.test(v.lang || '')) || vs[0] || null;
+}
+function speak(t){
+  const s = window.speechSynthesis;
+  if (!s || typeof window.SpeechSynthesisUtterance === 'undefined') { sayLabel('🔇 No speech here'); sayReset(); return; }
+  const run = () => {
+    window.__sayErr = null;
+    try {
+      if (s.speaking || s.pending) s.cancel();
+      if (s.paused) s.resume();
+      const u = new SpeechSynthesisUtterance(t);
+      u.rate = 0.85; u.lang = 'en-US';
+      const v = pickVoice(s); if (v) u.voice = v;
+      u.onstart = () => sayLabel('🔊 Speaking…');
+      u.onend = () => sayLabel('Read to me');
+      u.onerror = e => {
+        window.__sayErr = e.error || 'unknown';
+        const n = s.getVoices ? s.getVoices().length : 0;
+        sayLabel(window.__sayErr === 'not-allowed' ? '🔇 Blocked · ' + n + ' voices' : '🔇 Failed · ' + n + ' voices');
+        sayReset();
+      };
+      s.speak(u);
+      setTimeout(() => {
+        if (!s.speaking && !s.pending && !window.__sayErr) { sayLabel('🔇 No speech voice'); sayReset(); }
+      }, 1400);
+    } catch (err) { window.__sayErr = String(err); sayLabel('🔇 Speech failed'); sayReset(); }
+  };
+  if ((s.getVoices ? s.getVoices().length : 0) === 0) {
+    let done = false;
+    const once = () => { if (done) return; done = true; run(); };
+    try { s.addEventListener('voiceschanged', once, { once: true }); } catch (e) {}
+    setTimeout(once, 500);
+  } else { run(); }
+}
+/* Report the voice situation as soon as the page loads, so a silent browser never
+   looks like a broken button. */
+function speechCheck(){
+  const btn = document.getElementById('say'); if (!btn) return;
+  const s = window.speechSynthesis;
+  if (!s || typeof window.SpeechSynthesisUtterance === 'undefined') {
+    sayLabel('🔇 Not supported'); btn.title = 'This browser has no speech API.'; return;
+  }
+  const n = s.getVoices ? s.getVoices().length : 0;
+  if (n === 0) {
+    sayLabel('🔇 No speech voice');
+    btn.title = 'This browser reports 0 speech voices. Install a system voice to use "Read to me".';
+  } else {
+    btn.title = n + ' speech voice(s) available';
+    // voices can appear a moment after load — clear a stale "no speech" label
+    const lbl = document.getElementById('sayTxt');
+    if (lbl && /no speech|not supported/i.test(lbl.textContent)) sayLabel('Read to me');
+  }
+}
+if (window.speechSynthesis) {
+  try { window.speechSynthesis.addEventListener('voiceschanged', speechCheck); } catch (e) {}
+  speechCheck(); setTimeout(speechCheck, 1200);
+}
+const natural = t => t.replace(/−/g, "minus ").replace(/×/g, "times ").replace(/÷/g, "divided by ").replace(/\$/g, " dollars ").replace(/°F/g, " degrees");
+$("say").addEventListener("click", () => { const q = DATA[tier][i]; speak(natural(q.q) + ". " + q.choices.map((c, k) => L[k] + ". " + natural(c)).join(". ")); });
+}
+</script>
+<div id="shared-footer-placeholder"></div>
+
+<script src="floating-anim.js"></script>
+<script src="footer-inject.js"></script>
+<style>
+/* ── Child-friendly colours, matching Clue Word Quest ── */
+:root{--say-bg:#eaf1ff}
+:root[data-theme=dark]{--say-bg:#1e2b55}
+
+/* level cards: one colour per tier */
+.tiers .tier{background:var(--c);border-color:var(--c);color:#fff}
+.tiers .tier:nth-child(1){--c:#cc4630}
+.tiers .tier:nth-child(2){--c:#2f6fde}
+.tiers .tier:nth-child(3){--c:#0d7d56}
+.tiers .tier:nth-child(4){--c:#8a3ffc}
+.tiers .tier span{color:rgba(255,255,255,.95)}
+.tiers .tier:hover{border-color:#ffd84d;transform:translateY(-4px)}
+
+/* answer buttons: one colour per option */
+.ch .opt:nth-child(1){--c:#d93b3b;--t:#fff}
+.ch .opt:nth-child(2){--c:#2563eb;--t:#fff}
+.ch .opt:nth-child(3){--c:#ffbf1f;--t:#2a1d00}
+.ch .opt:nth-child(4){--c:#16a34a;--t:#fff}
+.ch .opt{background:var(--c);border-color:var(--c);color:var(--t)}
+.ch .opt .let{background:rgba(255,255,255,.32);color:inherit}
+.ch .opt:hover:not(:disabled){border-color:#ffd84d}
+.ch .opt.right{outline:6px solid var(--ok);outline-offset:3px}
+.ch .opt.wrong{outline:6px solid var(--bad);outline-offset:3px}
+.ch .opt:disabled:not(.right):not(.wrong){opacity:.5;filter:grayscale(.5)}
+
+/* "Read to me" */
+.qrow{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.say{flex:none;display:flex;align-items:center;gap:8px;min-height:56px;padding:10px 18px;border-radius:14px;border:3px solid #2f6fde;background:var(--say-bg);font-size:20px;font-weight:700}
+.say:hover{filter:brightness(1.06)}
+</style>
+</body>
+</html>

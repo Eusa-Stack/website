@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Story Action Detective — EduSuite</title>
+<meta name="description" content="Read the story, find the action behind multiplication and division. Four tiers of story problems for the EduSuite classroom.">
+<script src="theme-manager.js"></script>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="navbar.css">
+<link rel="stylesheet" href="footer.css">
+<style>
+/* theme.css fades body background/color. With a palette driven by CSS variables that
+   fade freezes the body at its first value on these pages, so switch instantly here. */
+body{transition:none}
+#floating-canvas{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:0;pointer-events:none}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fredoka:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly classroom game, calm and clear for SPED learners
+   IDEA: a detective's case file: each question is a "clue card" to crack
+   PICTURE: the big case card with four huge answer buttons, a magnifier badge
+   COLOUR and TYPE: deep teal desk, warm paper card, sunflower accent; Fredoka titles, Atkinson Hyperlegible text
+   LAYOUT: one column, case card fills the screen; tier picker first, then play, then results */
+:root{color-scheme:light;--desk:var(--bg);--paper:var(--card);--ink:var(--text);--line:#d9cfbb;--sun:#f4b400;--ok:#11703a;--bad:#b3261e;--opt:#fff;--opt-ok:#e3f5ea;--opt-bad:#fde7e5;--chip:#e6f2f0}
+:root[data-theme=dark]{color-scheme:dark;--desk:var(--bg);--paper:var(--card);--ink:var(--text);--line:#3b4a4b;--ok:#5fd38d;--bad:#ff8a80;--opt:#243437;--opt-ok:#183b28;--opt-bad:#3d1f1d;--chip:#173638}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--desk);color:var(--ink);font:20px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2{font-family:Fredoka,"Atkinson Hyperlegible",sans-serif;font-weight:600;line-height:1.05;text-wrap:balance;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- GLOBAL NAVBAR -->
+<nav class="global-nav">
+  <a href="index.html" class="nav-brand">
+    <span class="nav-brand-e">Edu</span><span class="nav-brand-d">Suite</span><span class="nav-brand-dot">.</span>
+  </a>
+  <div class="nav-links">
+    <a href="index.html" class="nav-link">🏠 Home</a>
+    <a href="classroom.html" class="nav-link">🎓 Classroom</a>
+  </div>
+  <div class="nav-right">
+    <button class="nav-theme-btn theme-toggle" onclick="EusaTheme.toggle()">☾ / ☀</button>
+  </div>
+</nav>
+
+<style>
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(16px,3vw,36px) max(4vw,14px)}
+.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;color:var(--text);margin-bottom:18px}
+.badge{width:64px;height:64px;flex:none}
+.top h1{font-size:clamp(32px,4.4vw,48px)}
+.top p{margin:2px 0 0;color:#cfe6e2;font-size:18px}
+.card{background:var(--paper);border-radius:22px;padding:clamp(18px,3vw,36px);box-shadow:0 14px 0 rgba(0,0,0,.18)}
+</style>
+<div class="wrap">
+  <header class="top">
+    <svg class="badge" viewBox="0 0 64 64" aria-hidden="true"><circle cx="26" cy="26" r="20" fill="#fffaf0" stroke="#f4b400" stroke-width="6"/><text x="26" y="34" text-anchor="middle" font-size="22" font-weight="700" fill="#0f5257" font-family="sans-serif">×÷</text><path d="M40 40 L58 58" stroke="#f4b400" stroke-width="9" stroke-linecap="round"/></svg>
+    <div><h1>Story Action Detective</h1><p>Read the story. Find the action. Pick the answer.</p></div>
+  </header>
+
+<style>
+.tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px;margin-top:18px}
+.tier{border:3px solid var(--line);background:var(--paper);border-radius:18px;padding:20px;text-align:left;min-height:150px;display:flex;flex-direction:column;gap:6px;transition:transform .15s}
+.tier:hover{transform:translateY(-3px);border-color:var(--sun)}
+.tier b{font-family:Fredoka,sans-serif;font-size:30px;font-weight:600}
+.tier span{color:var(--soft);font-size:18px}
+.shape{font-size:30px;line-height:1}
+</style>
+  <section id="pick" class="card">
+    <h2 style="font-size:clamp(30px,3.6vw,40px)">Choose your level</h2>
+    <p style="margin:8px 0 0;color:var(--soft)">10 questions. 4 choices each. Tap or click your answer.</p>
+    <div class="tiers" id="tiers"></div>
+  </section>
+
+<style>
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.lvl{font-weight:700;font-size:20px}
+.dots{display:flex;gap:7px;flex-wrap:wrap}
+.dot{width:26px;height:26px;border-radius:50%;border:3px solid var(--line);display:grid;place-items:center;font-size:15px;font-weight:700}
+.dot.now{border-color:var(--sun)}
+.dot.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.dot.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.qrow{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}.qrow .q{flex:1 1 420px}.say{flex:none;display:flex;align-items:center;gap:8px;min-height:56px;padding:10px 18px;border-radius:14px;border:3px solid var(--line);background:var(--chip);font-size:20px;font-weight:700}.pic{font-size:clamp(34px,5vw,52px);letter-spacing:4px;margin:-8px 0 18px;line-height:1.3}.pic:empty{display:none}
+.q{font-size:clamp(26px,3.2vw,38px);font-weight:700;line-height:1.25;margin:6px 0 22px;text-wrap:pretty}
+.ch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:600px){.ch{grid-template-columns:1fr}}
+.opt{display:flex;align-items:center;gap:14px;text-align:left;min-height:88px;padding:14px 18px;border-radius:16px;border:3px solid var(--line);background:var(--opt);font-size:clamp(24px,2.8vw,32px);font-weight:700}
+.opt:hover:not(:disabled){border-color:var(--sun)}
+.opt .let{flex:none;width:46px;height:46px;border-radius:12px;background:var(--desk);color:#fff;display:grid;place-items:center;font-size:24px}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--opt-ok)}
+.opt.wrong{border-color:var(--bad);background:var(--opt-bad)}
+.mark{margin-left:auto;font-size:30px}
+.fb{margin-top:18px;min-height:64px;font-size:24px;font-weight:700;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.fb .work{font-weight:400;color:var(--soft)}
+.go{margin-top:14px;padding:16px 30px;border-radius:14px;border:0;background:var(--sun);color:#1c1600;font-size:26px;font-weight:700;min-height:60px}
+.back{background:none;border:2px solid var(--line);border-radius:12px;padding:8px 14px;font-size:18px}
+</style>
+  <section id="play" class="card" hidden>
+    <div class="bar"><span class="lvl" id="lvl"></span><div class="dots" id="dots"></div><button class="back" id="quit">Change level</button></div>
+    <div class="qrow"><div class="q" id="q"></div><button class="say" id="say" aria-label="Read the question out loud"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span id="sayTxt">Read to me</span></button></div><div class="pic" id="pic" aria-hidden="true"></div>
+    <div class="ch" id="ch"></div>
+    <div class="fb" id="fb" aria-live="polite"></div>
+    <button class="go" id="next" hidden>Next ➜</button>
+  </section>
+
+<style>
+.res{text-align:center}
+.big{font-family:Fredoka,sans-serif;font-size:clamp(64px,10vw,110px);line-height:1;margin:10px 0}
+.res p{font-size:24px;margin:6px 0 18px}
+.rowbtn{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.review{margin:22px auto 0;max-width:760px;text-align:left;font-size:19px}
+.review li{margin:6px 0}
+</style>
+  <section id="done" class="card res" hidden>
+    <h2 style="font-size:clamp(32px,4vw,46px)">Case closed!</h2>
+    <div class="big" id="score"></div>
+    <p id="msg"></p>
+    <div class="rowbtn"><button class="go" id="again">Play again</button><button class="go" id="other" style="background:#cfe6e2">Choose another level</button></div>
+    <ol class="review" id="review"></ol>
+  </section>
+</div>
+
+<script>
+{
+const DATA = {"Tier 3": [{"q": "You have 2 apples. You get 3 more. How many in all?", "pic": "🍎🍎 + 🍎🍎🍎", "choices": ["− take away", "+ put together", "× equal groups", "÷ share equally"], "answer": 1, "work": ""}, {"q": "You have 5 cookies. You eat 2. How many are left?", "pic": "🍪🍪🍪🍪🍪", "choices": ["− take away", "+ put together", "× equal groups", "÷ share equally"], "answer": 0, "work": ""}, {"q": "3 bags. Each bag has 2 oranges. How many in all?", "pic": "[🍊🍊] [🍊🍊] [🍊🍊]", "choices": ["+ put together", "− take away", "÷ share equally", "× equal groups"], "answer": 3, "work": ""}, {"q": "6 cookies are shared equally on 2 plates. How many on each plate?", "pic": "🍪🍪🍪🍪🍪🍪 → 🍽 🍽", "choices": ["+ put together", "− take away", "÷ share equally", "× equal groups"], "answer": 2, "work": ""}, {"q": "You have 4 balloons. 1 pops. How many are left?", "pic": "🎈🎈🎈🎈", "choices": ["+ put together", "− take away", "× equal groups", "÷ share equally"], "answer": 1, "work": ""}, {"q": "You have 2 apples. You get 3 more. How many apples in all?", "pic": "🍎🍎 + 🍎🍎🍎", "choices": ["5", "4", "6", "1"], "answer": 0, "work": "2 + 3 = 5"}, {"q": "You have 7 crayons. You give away 3. How many are left?", "pic": "🖍🖍🖍🖍🖍🖍🖍", "choices": ["10", "3", "21", "4"], "answer": 3, "work": "7 − 3 = 4"}, {"q": "Which clue word means TAKE AWAY?", "pic": "", "choices": ["in all", "each", "left", "shared"], "answer": 2, "work": ""}, {"q": "Which clue word means PUT TOGETHER?", "pic": "", "choices": ["left", "in all", "eat", "shared"], "answer": 1, "work": ""}, {"q": "2 boxes. Each box has 4 eggs. How many eggs?", "pic": "[🥚🥚🥚🥚] [🥚🥚🥚🥚]", "choices": ["8", "6", "2", "16"], "answer": 0, "work": "2 × 4 = 8"}], "Tier 2": [{"q": "You have 6 cards. You get 5 more. How many cards now?", "pic": "", "choices": ["1", "30", "11", "10"], "answer": 2, "work": "6 + 5 = 11"}, {"q": "A bus has 12 people. 5 people get off. How many people are on the bus now?", "pic": "", "choices": ["17", "7", "6", "60"], "answer": 1, "work": "12 − 5 = 7"}, {"q": "There are 4 rows. Each row has 3 chairs. How many chairs?", "pic": "", "choices": ["12", "7", "1", "9"], "answer": 0, "work": "4 × 3 = 12"}, {"q": "15 pencils are shared equally by 5 kids. How many pencils does each kid get?", "pic": "", "choices": ["10", "20", "75", "3"], "answer": 3, "work": "15 ÷ 5 = 3"}, {"q": "\"How many are LEFT?\" Which action?", "pic": "", "choices": ["+ put together", "× equal groups", "− take away", "÷ share equally"], "answer": 2, "work": ""}, {"q": "\"Shared equally\" — which action?", "pic": "", "choices": ["+ put together", "÷ share equally", "− take away", "× equal groups"], "answer": 1, "work": ""}, {"q": "You have $9. You spend $4. How much money is left?", "pic": "", "choices": ["$5", "$13", "$36", "$6"], "answer": 0, "work": "9 − 4 = $5"}, {"q": "A pack has 6 juice boxes. You buy 2 packs. How many juice boxes?", "pic": "", "choices": ["8", "4", "3", "12"], "answer": 3, "work": "2 × 6 = 12"}, {"q": "You have 8 red beads and 7 blue beads. How many beads in all?", "pic": "", "choices": ["1", "56", "15", "14"], "answer": 2, "work": "8 + 7 = 15"}, {"q": "You eat 3 of your 10 grapes. Will the number of grapes get bigger or smaller?", "pic": "", "choices": ["bigger", "smaller", "the same", "it becomes 13"], "answer": 1, "work": "10 − 3 = 7, which is smaller than 10"}], "Tier 1": [{"q": "A class has 24 students. 6 are absent. How many students are here?", "pic": "", "choices": ["30", "4", "144", "18"], "answer": 3, "work": "24 − 6 = 18"}, {"q": "Tickets cost $5 each. You buy 4 tickets. How much do you pay?", "pic": "", "choices": ["$9", "$1", "$20", "$25"], "answer": 2, "work": "4 × 5 = $20"}, {"q": "36 cookies are packed equally into 4 boxes. How many cookies are in each box?", "pic": "", "choices": ["40", "9", "32", "144"], "answer": 1, "work": "36 ÷ 4 = 9"}, {"q": "You read 14 pages on Monday and 9 pages on Tuesday. How many pages in all?", "pic": "", "choices": ["23", "5", "126", "22"], "answer": 0, "work": "14 + 9 = 23"}, {"q": "Your friend has 13 cards. You have 8 cards. How many more cards does your friend have?", "pic": "", "choices": ["21", "104", "6", "5"], "answer": 3, "work": "13 − 8 = 5"}, {"q": "3 boxes have 4 cars in each box. How many cars in all? Which action?", "pic": "", "choices": ["+ put together", "− take away", "× equal groups", "÷ share equally"], "answer": 2, "work": "3 × 4 = 12 (same-size groups)"}, {"q": "\"You have $20. You spend $7.\" Which number sentence matches?", "pic": "", "choices": ["7 − 20", "20 − 7", "20 + 7", "20 × 7"], "answer": 1, "work": "20 − 7 = 13"}, {"q": "A garden has 5 rows. Each row has 6 plants. How many plants?", "pic": "", "choices": ["30", "11", "1", "56"], "answer": 0, "work": "5 × 6 = 30"}, {"q": "45 students ride 3 buses. Each bus has the same number. How many students are on each bus?", "pic": "", "choices": ["42", "48", "135", "15"], "answer": 3, "work": "45 ÷ 3 = 15"}, {"q": "A shirt costs $12. A hat costs $9. How much for both?", "pic": "", "choices": ["$3", "$108", "$21", "$20"], "answer": 2, "work": "12 + 9 = $21"}], "Advanced": [{"q": "A juice costs $2. You buy 3 juices. You pay with $10. How much change do you get?", "pic": "", "choices": ["$4", "$6", "$16", "$8"], "answer": 0, "work": "3 × 2 = 6; 10 − 6 = 4"}, {"q": "You have 20 stickers. You give 4 stickers to each of 3 friends. How many stickers are left?", "pic": "", "choices": ["13", "12", "16", "8"], "answer": 3, "work": "3 × 4 = 12; 20 − 12 = 8"}, {"q": "Each pizza has 8 slices. 4 friends share 2 pizzas equally. How many slices does each friend get?", "pic": "", "choices": ["2", "16", "4", "64"], "answer": 2, "work": "2 × 8 = 16; 16 ÷ 4 = 4"}, {"q": "You owe $5. You earn $3 each day for 4 days. How much money do you have now?", "pic": "", "choices": ["−$17", "$7", "$12", "−$8"], "answer": 1, "work": "3 × 4 = 12; −5 + 12 = 7"}, {"q": "It is 4°F. The temperature drops 6 degrees. What is the temperature now?", "pic": "", "choices": ["−2°F", "2°F", "10°F", "−10°F"], "answer": 0, "work": "4 − 6 = −2"}, {"q": "Which story matches 12 ÷ 3?", "pic": "", "choices": ["12 cookies and 3 more cookies", "3 bags with 12 cookies in each", "12 cookies, and you eat 3", "12 cookies shared equally by 3 kids"], "answer": 3, "work": "12 ÷ 3 = 4"}, {"q": "Which story matches 5 × 4?", "pic": "", "choices": ["5 crayons and 4 more crayons", "5 crayons, give away 4", "5 boxes with 4 crayons in each box", "5 crayons shared by 4 kids"], "answer": 2, "work": "5 × 4 = 20"}, {"q": "\"How many MORE does your friend have?\" What do you do?", "pic": "", "choices": ["Add the numbers", "Subtract to compare", "Multiply the numbers", "Divide the numbers"], "answer": 1, "work": ""}, {"q": "A movie ticket costs $8. Popcorn costs $5. You buy 2 tickets and 1 popcorn. How much in all?", "pic": "", "choices": ["$21", "$13", "$18", "$26"], "answer": 0, "work": "2 × 8 = 16; 16 + 5 = 21"}, {"q": "30 grapes are shared equally by 5 kids. How many grapes does each kid get?", "pic": "", "choices": ["35", "150", "25", "6"], "answer": 3, "work": "30 ÷ 5 = 6 (sharing makes it smaller)"}]};
+const TIERS = [["Tier 3","●","Pictures and actions"],["Tier 2","■","Short stories"],["Tier 1","▲","Real-life stories"],["Advanced","★","Two-step stories"]];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const L = "ABCD";
+let tier = null, i = 0, score = 0, log = [];
+
+$("tiers").innerHTML = TIERS.map(t => `<button class="tier" data-t="${esc(t[0])}"><span class="shape" aria-hidden="true">${t[1]}</span><b>${esc(t[0])}</b><span>${esc(t[2])}</span></button>`).join("");
+$("tiers").addEventListener("click", e => { const b = e.target.closest(".tier"); if (b) start(b.dataset.t); });
+
+function show(id){ for (const s of ["pick","play","done"]) $(s).hidden = s !== id; window.scrollTo(0,0); }
+function start(t){ tier = t; i = 0; score = 0; log = []; show("play"); render(); }
+function dots(){ $("dots").innerHTML = DATA[tier].map((_, k) => {
+  const r = log[k]; const cls = r === undefined ? (k === i ? "dot now" : "dot") : (r ? "dot ok" : "dot bad");
+  const sym = r === undefined ? "" : (r ? "✓" : "✗");
+  return `<span class="${cls}" aria-label="Question ${k+1}">${sym}</span>`; }).join(""); }
+function render(){
+  const q = DATA[tier][i];
+  $("lvl").textContent = `${tier} · Question ${i+1} of 10`;
+  dots();
+  $("q").textContent = q.q; $("pic").textContent = q.pic || "";
+  $("ch").innerHTML = q.choices.map((c, k) => `<button class="opt" data-k="${k}"><span class="let">${L[k]}</span><span>${esc(c)}</span></button>`).join("");
+  $("fb").innerHTML = ""; $("next").hidden = true;
+}
+$("ch").addEventListener("click", e => {
+  const b = e.target.closest(".opt"); if (!b || b.disabled) return;
+  const q = DATA[tier][i], k = +b.dataset.k, ok = k === q.answer;
+  log[i] = ok; if (ok) score++;
+  [...$("ch").children].forEach((x, n) => { x.disabled = true;
+    if (n === q.answer) { x.classList.add("right"); x.insertAdjacentHTML("beforeend", '<span class="mark" aria-hidden="true">✓</span>'); }
+    else if (n === k) { x.classList.add("wrong"); x.insertAdjacentHTML("beforeend", '<span class="mark" aria-hidden="true">✗</span>'); } });
+  const ans = `${L[q.answer]}) ${esc(q.choices[q.answer])}`;
+  $("fb").innerHTML = (ok ? `<span style="color:var(--ok)">✓ Correct!</span>` : `<span style="color:var(--bad)">✗ Not yet. The answer is ${ans}.</span>`)
+    + (q.work ? `<span class="work">Work: ${esc(q.work)}</span>` : "");
+  dots();
+  $("next").textContent = i === 9 ? "See my score ➜" : "Next ➜";
+  $("next").hidden = false; $("next").focus();
+});
+$("next").addEventListener("click", () => { if (i < 9) { i++; render(); } else finish(); });
+function finish(){
+  show("done");
+  $("score").textContent = `${score} / 10`;
+  $("msg").textContent = score >= 8 ? "Great detective work! You know your clue words." : score >= 5 ? "Good work! Look at the ones you missed." : "Keep going! Check the clue words and try again.";
+  $("review").innerHTML = DATA[tier].map((q, k) => `<li>${log[k] ? "✓" : "✗"} ${esc(q.q)} <b>Answer: ${L[q.answer]}) ${esc(q.choices[q.answer])}</b></li>`).join("");
+}
+/* Speech: Chrome drops speak() right after cancel(), reports zero voices on the
+   first call, and can be left in a paused state. Every failure is now shown on the
+   button itself — the artifact swallowed all of them in a bare catch. */
+function sayLabel(t){ const el = document.getElementById('sayTxt'); if (el) el.textContent = t; }
+function sayReset(){ setTimeout(() => sayLabel('Read to me'), 2500); }
+function pickVoice(s){
+  const vs = s.getVoices ? s.getVoices() : [];
+  return vs.find(v => /^en([-_]|$)/i.test(v.lang || '')) || vs[0] || null;
+}
+function speak(t){
+  const s = window.speechSynthesis;
+  if (!s || typeof window.SpeechSynthesisUtterance === 'undefined') { sayLabel('🔇 No speech here'); sayReset(); return; }
+  const run = () => {
+    window.__sayErr = null;
+    try {
+      if (s.speaking || s.pending) s.cancel();
+      if (s.paused) s.resume();
+      const u = new SpeechSynthesisUtterance(t);
+      u.rate = 0.85; u.lang = 'en-US';
+      const v = pickVoice(s); if (v) u.voice = v;
+      u.onstart = () => sayLabel('🔊 Speaking…');
+      u.onend = () => sayLabel('Read to me');
+      u.onerror = e => {
+        window.__sayErr = e.error || 'unknown';
+        const n = s.getVoices ? s.getVoices().length : 0;
+        sayLabel(window.__sayErr === 'not-allowed' ? '🔇 Blocked · ' + n + ' voices' : '🔇 Failed · ' + n + ' voices');
+        sayReset();
+      };
+      s.speak(u);
+      setTimeout(() => {
+        if (!s.speaking && !s.pending && !window.__sayErr) { sayLabel('🔇 No speech voice'); sayReset(); }
+      }, 1400);
+    } catch (err) { window.__sayErr = String(err); sayLabel('🔇 Speech failed'); sayReset(); }
+  };
+  if ((s.getVoices ? s.getVoices().length : 0) === 0) {
+    let done = false;
+    const once = () => { if (done) return; done = true; run(); };
+    try { s.addEventListener('voiceschanged', once, { once: true }); } catch (e) {}
+    setTimeout(once, 500);
+  } else { run(); }
+}
+/* Report the voice situation as soon as the page loads, so a silent browser never
+   looks like a broken button. */
+function speechCheck(){
+  const btn = document.getElementById('say'); if (!btn) return;
+  const s = window.speechSynthesis;
+  if (!s || typeof window.SpeechSynthesisUtterance === 'undefined') {
+    sayLabel('🔇 Not supported'); btn.title = 'This browser has no speech API.'; return;
+  }
+  const n = s.getVoices ? s.getVoices().length : 0;
+  if (n === 0) {
+    sayLabel('🔇 No speech voice');
+    btn.title = 'This browser reports 0 speech voices. Install a system voice to use "Read to me".';
+  } else {
+    btn.title = n + ' speech voice(s) available';
+    // voices can appear a moment after load — clear a stale "no speech" label
+    const lbl = document.getElementById('sayTxt');
+    if (lbl && /no speech|not supported/i.test(lbl.textContent)) sayLabel('Read to me');
+  }
+}
+if (window.speechSynthesis) {
+  try { window.speechSynthesis.addEventListener('voiceschanged', speechCheck); } catch (e) {}
+  speechCheck(); setTimeout(speechCheck, 1200);
+}
+
+$("say").addEventListener("click", () => { const q = DATA[tier][i]; speak(q.q.replace(/−/g, "minus ").replace(/\$/g, " dollars ") + ". " + q.choices.map((c, k) => L[k] + ". " + c.replace(/−/g, "minus ").replace(/×/g, "times").replace(/÷/g, "divided by")).join(". ")); });
+$("again").addEventListener("click", () => start(tier));
+$("other").addEventListener("click", () => show("pick"));
+$("quit").addEventListener("click", () => show("pick"));
+}
+</script>
+<div id="shared-footer-placeholder"></div>
+
+<script src="floating-anim.js"></script>
+<script src="footer-inject.js"></script>
+<style>
+/* ── Child-friendly colours, matching Clue Word Quest ── */
+:root{--say-bg:#eaf1ff}
+:root[data-theme=dark]{--say-bg:#1e2b55}
+
+/* level cards: one colour per tier */
+.tiers .tier{background:var(--c);border-color:var(--c);color:#fff}
+.tiers .tier:nth-child(1){--c:#cc4630}
+.tiers .tier:nth-child(2){--c:#2f6fde}
+.tiers .tier:nth-child(3){--c:#0d7d56}
+.tiers .tier:nth-child(4){--c:#8a3ffc}
+.tiers .tier span{color:rgba(255,255,255,.95)}
+.tiers .tier:hover{border-color:#ffd84d;transform:translateY(-4px)}
+
+/* answer buttons: one colour per option */
+.ch .opt:nth-child(1){--c:#d93b3b;--t:#fff}
+.ch .opt:nth-child(2){--c:#2563eb;--t:#fff}
+.ch .opt:nth-child(3){--c:#ffbf1f;--t:#2a1d00}
+.ch .opt:nth-child(4){--c:#16a34a;--t:#fff}
+.ch .opt{background:var(--c);border-color:var(--c);color:var(--t)}
+.ch .opt .let{background:rgba(255,255,255,.32);color:inherit}
+.ch .opt:hover:not(:disabled){border-color:#ffd84d}
+.ch .opt.right{outline:6px solid var(--ok);outline-offset:3px}
+.ch .opt.wrong{outline:6px solid var(--bad);outline-offset:3px}
+.ch .opt:disabled:not(.right):not(.wrong){opacity:.5;filter:grayscale(.5)}
+
+/* "Read to me" */
+.qrow{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.say{flex:none;display:flex;align-items:center;gap:8px;min-height:56px;padding:10px 18px;border-radius:14px;border:3px solid #2f6fde;background:var(--say-bg);font-size:20px;font-weight:700}
+.say:hover{filter:brightness(1.06)}
+</style>
+</body>
+</html>
